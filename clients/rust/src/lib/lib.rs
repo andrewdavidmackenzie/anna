@@ -151,11 +151,12 @@ fn resolve_targets(components: &[Component]) -> Vec<Component> {
 /*
    Gather a list of pids that are running for a process using the process name
 */
-fn pids_from_name(name: &str) -> Vec<i32> {
-    let s = System::new_all();
-    s.processes_by_name(name.as_ref())
+fn pids_from_name(name: &str) -> Result<Vec<i32>> {
+    let s = System::new_all()
+        .map_err(|e| Error::Process(format!("Failed to initialize sysinfo: {e}")))?;
+    Ok(s.processes_by_name(name.as_ref())
         .map(|process| process.pid().as_u32() as i32)
-        .collect()
+        .collect())
 }
 
 /// Start the given anna server components (or all if the slice is empty).
@@ -178,7 +179,7 @@ pub fn start(config_file_path: &Path, components: &[Component]) -> Result<usize>
     let mut process_count = 0;
     for component in &targets {
         let process_name = component.process_name();
-        let pids = pids_from_name(process_name);
+        let pids = pids_from_name(process_name)?;
         if !pids.is_empty() {
             return Err(Error::Process(format!(
                 "Process '{}' is already running with pids = {:?}",
@@ -224,7 +225,7 @@ pub fn status(components: &[Component]) -> Result<Vec<(String, Vec<i32>)>> {
 
     for component in &targets {
         let process_name = component.process_name();
-        let pids = pids_from_name(process_name);
+        let pids = pids_from_name(process_name)?;
         status.push((process_name.to_string(), pids));
     }
 
@@ -248,7 +249,7 @@ pub fn stop(components: &[Component]) -> Result<usize> {
     let mut kill_count: usize = 0;
     for component in &targets {
         let process_name = component.process_name();
-        for pid in pids_from_name(process_name) {
+        for pid in pids_from_name(process_name)? {
             if kill(Pid::from_raw(pid), Some(nix::sys::signal::Signal::SIGTERM)).is_ok() {
                 kill_count += 1;
             }
@@ -312,7 +313,7 @@ mod test {
 
     #[test]
     fn pids_from_name_nonexistent() {
-        let pids = pids_from_name("nonexistent_process_xyz_12345");
+        let pids = pids_from_name("nonexistent_process_xyz_12345").expect("sysinfo failed");
         assert!(pids.is_empty());
     }
 
