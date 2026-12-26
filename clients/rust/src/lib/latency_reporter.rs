@@ -284,7 +284,11 @@ mod tests {
         let ctx = Context::new();
         let puller = ctx.socket(SocketType::Pull, Options::default());
         puller
-            .bind(format!("tcp://127.0.0.1:{}", port).parse().unwrap())
+            .bind(
+                format!("tcp://127.0.0.1:{}", port)
+                    .parse()
+                    .expect("valid bind address"),
+            )
             .await
             .expect("bind failed");
 
@@ -317,7 +321,11 @@ mod tests {
         let ctx = Context::new();
         let puller = ctx.socket(SocketType::Pull, Options::default());
         puller
-            .bind(format!("tcp://127.0.0.1:{}", port).parse().unwrap())
+            .bind(
+                format!("tcp://127.0.0.1:{}", port)
+                    .parse()
+                    .expect("valid bind address"),
+            )
             .await
             .expect("bind failed");
 
@@ -343,7 +351,11 @@ mod tests {
         let ctx = Context::new();
         let puller = ctx.socket(SocketType::Pull, Options::default());
         puller
-            .bind(format!("tcp://127.0.0.1:{}", port).parse().unwrap())
+            .bind(
+                format!("tcp://127.0.0.1:{}", port)
+                    .parse()
+                    .expect("valid bind address"),
+            )
             .await
             .expect("bind failed");
 
@@ -358,7 +370,9 @@ mod tests {
         let mut reporter = LatencyReporter::with_monitoring_ips(vec!["127.0.0.1".into()], 0, None);
         let result = reporter.get_or_connect("not_a_valid_endpoint").await;
         assert!(result.is_err());
-        let err = result.unwrap_err().to_string();
+        let err = result
+            .expect_err("get_or_connect should fail on invalid address")
+            .to_string();
         assert!(err.contains("Invalid address"), "unexpected error: {}", err);
     }
 

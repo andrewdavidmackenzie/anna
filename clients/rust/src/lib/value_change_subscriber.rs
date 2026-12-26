@@ -341,7 +341,7 @@ mod tests {
         let ctx = Context::new();
         let pusher = ctx.socket(SocketType::Push, Options::default());
         pusher
-            .connect(update_addr.parse().unwrap())
+            .connect(update_addr.parse().expect("valid endpoint"))
             .await
             .expect("connect failed");
         tokio::time::sleep(Duration::from_millis(100)).await;
@@ -386,7 +386,7 @@ mod tests {
         let ctx = Context::new();
         let pusher = ctx.socket(SocketType::Push, Options::default());
         pusher
-            .connect(update_addr.parse().unwrap())
+            .connect(update_addr.parse().expect("valid endpoint"))
             .await
             .expect("connect failed");
         tokio::time::sleep(Duration::from_millis(100)).await;
@@ -442,7 +442,9 @@ mod tests {
             .expect("create failed");
         let result = sub.get_or_connect("not_a_valid_endpoint").await;
         assert!(result.is_err());
-        let err = result.unwrap_err().to_string();
+        let err = result
+            .expect_err("get_or_connect should fail on invalid address")
+            .to_string();
         assert!(err.contains("Invalid address"), "unexpected error: {}", err);
     }
 
@@ -467,7 +469,9 @@ mod tests {
         // Second subscriber tries to bind the same port and should fail.
         let result = ValueChangeSubscriber::new(&config, Some(97)).await;
         assert!(result.is_err());
-        let err = result.unwrap_err().to_string();
+        let err = result
+            .expect_err("second subscriber should fail on port conflict")
+            .to_string();
         assert!(err.contains("Failed to bind"), "unexpected error: {}", err);
     }
 

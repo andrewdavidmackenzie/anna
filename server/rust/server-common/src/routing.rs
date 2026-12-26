@@ -5,10 +5,7 @@
 
 use std::collections::HashMap;
 
-use crate::hash_ring::ConsistentHashRing;
-use crate::metadata::{
-    get_metadata_key, is_metadata, KeyReplication, Tier, TierMetadata, ALL_DATA_TIERS,
-};
+use crate::metadata::{get_metadata_key, KeyReplication, Tier, ALL_DATA_TIERS};
 use crate::threads::ServerThread;
 use crate::types::{GlobalRingMap, Key, LocalRingMap, ServerThreadList};
 
