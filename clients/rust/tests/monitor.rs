@@ -9,6 +9,7 @@
 //! processes). Running all 7 tests in parallel starts 21 server processes
 //! simultaneously, causing resource contention that leads to flaky timeouts.
 //! The `#[serial(monitor)]` attribute serializes tests within this file.
+#![cfg(unix)]
 
 mod common;
 
@@ -296,7 +297,6 @@ impl Drop for MonitorTestCluster {
 /// - Per-key size for primary replicas
 /// - Per-event-type occupancy logging (verified via non-zero occupancy)
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn monitor_stats_collection() {
     use annalib::kvs_client::KVSClient;
@@ -410,7 +410,6 @@ async fn monitor_stats_collection() {
 /// policy code paths without crashing.
 /// Uses base_offset=3700.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn policy_toggles_and_grace_period() {
     use annalib::kvs_client::KVSClient;
@@ -472,7 +471,6 @@ async fn policy_toggles_and_grace_period() {
 /// memory tier by changing their replication factors.
 /// Uses base_offset=5000.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn cross_tier_data_movement() {
     use annalib::kvs_client::KVSClient;
@@ -558,7 +556,6 @@ async fn cross_tier_data_movement() {
 /// crashing (stats continue to be collected).
 /// Uses base_offset=6300.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn latency_feedback_ingestion() {
     use annalib::kvs_client::KVSClient;
@@ -671,7 +668,6 @@ async fn latency_feedback_ingestion() {
 /// continuing after policy runs).
 /// Uses base_offset=7600.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn hot_key_selective_replication() {
     use annalib::kvs_client::KVSClient;
@@ -743,7 +739,6 @@ async fn hot_key_selective_replication() {
 ///
 /// Uses base_offset=8900 to avoid conflicts with other monitor tests.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn monitoring_ips_metadata() {
     use annalib::kvs_client::KVSClient;
@@ -796,7 +791,6 @@ async fn monitoring_ips_metadata() {
 ///
 /// Uses base_offset=10100 to avoid conflicts with other monitor tests.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn cluster_topology_metadata() {
     use annalib::kvs_client::KVSClient;
@@ -843,7 +837,6 @@ async fn cluster_topology_metadata() {
 /// - disk occupancy min/max/avg computation
 /// Uses base_offset=6300.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(monitor)]
 async fn monitor_disk_tier_stats() {
     use annalib::kvs_client::KVSClient;
