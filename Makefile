@@ -81,7 +81,7 @@ clean: cleanup
 .PHONY: clippy
 clippy:
 	@echo "Running 'clippy' on rust code"
-	@$(CARGO_ENV) cargo clippy --quiet --tests # -- -D warnings # for now, don't fail on warnings
+	@$(CARGO_ENV) cargo clippy --quiet --tests -- -D warnings
 
 .PHONY: fmt
 fmt:

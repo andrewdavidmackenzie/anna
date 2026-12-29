@@ -5,6 +5,7 @@
 //! These tests require `127.0.0.2` to be bindable:
 //! - **Linux**: works by default (full 127.0.0.0/8 loopback range)
 //! - **macOS**: run `sudo ifconfig lo0 alias 127.0.0.2` first
+#![cfg(unix)]
 
 mod common;
 
@@ -522,7 +523,6 @@ fn skip_unless_multi_ip() -> bool {
 /// Cluster management: node join via seed, consistent hashing across 2 nodes.
 /// Uses base_offset=100.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn multi_node_cluster_join_and_data_access() {
     use annalib::kvs_client::KVSClient;
@@ -569,7 +569,6 @@ async fn multi_node_cluster_join_and_data_access() {
 /// periodic gossip replication.
 /// Uses base_offset=2000 (ports 8000-9150)
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn multi_node_gossip_replication() {
     use annalib::kvs_client::KVSClient;
@@ -617,7 +616,6 @@ async fn multi_node_gossip_replication() {
 /// Address cache invalidation after topology change.
 /// Uses base_offset=4000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn multi_node_address_cache_invalidation() {
     use annalib::kvs_client::KVSClient;
@@ -669,7 +667,6 @@ async fn multi_node_address_cache_invalidation() {
 /// failure and updates the routing tier's hash ring.
 /// Uses base_offset=6000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn multi_node_fault_tolerance() {
     use annalib::kvs_client::KVSClient;
@@ -723,7 +720,6 @@ async fn multi_node_fault_tolerance() {
 /// NO_SERVERS error: start monitor+route without KVS, verify client gets error.
 /// Uses base_offset=8000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn no_servers_error() {
     use annalib::kvs_client::KVSClient;
@@ -753,7 +749,6 @@ async fn no_servers_error() {
 /// Virtual nodes: verify consistent hashing distributes keys across 2 nodes.
 /// Uses base_offset=10000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn virtual_nodes_key_distribution() {
     use annalib::kvs_client::KVSClient;
@@ -817,7 +812,6 @@ async fn virtual_nodes_key_distribution() {
 /// verify data survives on Node 1 via client retry.
 /// Uses base_offset=12000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn multi_node_replica_survival() {
     use annalib::kvs_client::KVSClient;
@@ -871,7 +865,6 @@ async fn multi_node_replica_survival() {
 /// and verify the restarted Node 2 serves the data.
 /// Uses base_offset=14000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn multi_node_rejoin() {
     use annalib::kvs_client::KVSClient;
@@ -927,7 +920,6 @@ async fn multi_node_rejoin() {
 /// rebuilds its hash ring from join announcements when KVS nodes start.
 /// Uses base_offset=16000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn stateless_routing_recovery() {
     use annalib::kvs_client::KVSClient;
@@ -985,7 +977,6 @@ async fn stateless_routing_recovery() {
 /// works through multiple routing threads.
 /// Uses base_offset=18000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn multi_threaded_routing() {
     use annalib::kvs_client::KVSClient;
@@ -1027,7 +1018,6 @@ async fn multi_threaded_routing() {
 /// returns addresses for both responsible nodes per key.
 /// Uses base_offset=20000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn replication_aware_routing() {
     use annalib::kvs_client::KVSClient;
@@ -1072,7 +1062,6 @@ async fn replication_aware_routing() {
 /// This test verifies it works by PUTting many new keys rapidly.
 /// Uses base_offset=22000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn pending_request_queue() {
     use annalib::kvs_client::KVSClient;
@@ -1113,7 +1102,6 @@ async fn pending_request_queue() {
 /// concurrently with a node join, verify no requests fail.
 /// Uses base_offset=24000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn key_migration_during_join() {
     use annalib::kvs_client::KVSClient;
@@ -1183,7 +1171,6 @@ async fn key_migration_during_join() {
 /// stored and retrievable as KVS data.
 /// Uses base_offset=26000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn per_key_replication_metadata() {
     use annalib::kvs_client::KVSClient;
@@ -1232,7 +1219,6 @@ async fn per_key_replication_metadata() {
 /// verify it exits cleanly. Single-node test for reliability.
 /// Uses base_offset=28000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn self_depart_signal() {
     use annalib::kvs_client::KVSClient;
@@ -1295,7 +1281,6 @@ async fn self_depart_signal() {
 /// Disk tier: start a KVS node with SERVER_TYPE=disk, verify PUT/GET works.
 /// Uses base_offset=30000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn disk_tier_basic() {
     use annalib::kvs_client::KVSClient;
@@ -1438,7 +1423,6 @@ async fn disk_tier_basic() {
 /// routing should return memory-tier addresses first.
 /// Uses base_offset=32000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn memory_tier_preference() {
     use annalib::kvs_client::KVSClient;
@@ -1479,7 +1463,6 @@ async fn memory_tier_preference() {
 /// PUT data and verify routing knows about both tiers for the key.
 /// Uses base_offset=34000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn cross_tier_gossip() {
     use annalib::kvs_client::KVSClient;
@@ -1529,7 +1512,6 @@ async fn cross_tier_gossip() {
 /// surviving node without client-side retry.
 /// Uses base_offset=40000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn crash_detection_via_epoch() {
     use annalib::kvs_client::KVSClient;
@@ -1597,7 +1579,6 @@ async fn crash_detection_via_epoch() {
 /// routing, verify it updates the number of responsible addresses.
 /// Uses base_offset=36000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn replication_factor_change() {
     use annalib::kvs_client::KVSClient;
@@ -1646,7 +1627,6 @@ async fn replication_factor_change() {
 /// verify data is redistributed to the second node via gossip.
 /// Uses base_offset=38000 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn gossip_after_replication_change() {
     use annalib::kvs_client::KVSClient;
@@ -1685,7 +1665,6 @@ async fn gossip_after_replication_change() {
 /// the cache client receives the update during gossip.
 /// Uses base_offset=25221 to avoid conflicts with other tests.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn gossip_to_caches() {
     use annalib::kvs_client::KVSClient;
@@ -1754,7 +1733,6 @@ async fn gossip_to_caches() {
 ///
 /// Uses base_offset=400.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn slo_selective_replication() {
     use annalib::kvs_client::KVSClient;
@@ -1880,7 +1858,6 @@ async fn slo_selective_replication() {
 ///
 /// Uses base_offset=500 to stay in safe port range.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(multi_node)]
 async fn management_node_integration() {
     use annalib::kvs_client::KVSClient;
@@ -2044,7 +2021,6 @@ async fn management_node_integration() {
 ///
 /// Uses base_offset=600.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(multi_node)]
 async fn elasticity_storage_policy() {
     use annalib::kvs_client::KVSClient;
@@ -2221,7 +2197,6 @@ async fn elasticity_storage_policy() {
 ///
 /// Uses base_offset=700.
 #[tokio::test]
-#[cfg(unix)]
 #[serial(multi_node)]
 #[ignore] // SLO underutilization policy requires tight timing between 2 nodes'
           // stats reporting and monitor policy cycles. Passes locally but the
@@ -2428,7 +2403,6 @@ async fn underutilization_scale_in() {
 ///
 /// Uses base_offset=7823.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn tiering_movement_policy() {
     use annalib::kvs_client::KVSClient;
@@ -2523,7 +2497,6 @@ async fn tiering_movement_policy() {
 ///
 /// Uses base_offset=9224. Requires 127.0.0.2 bindable.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn replication_response_wrong_thread() {
     use annalib::kvs_client::KVSClient;
@@ -2628,7 +2601,6 @@ async fn replication_response_wrong_thread() {
 /// Uses gossip_epoch=2, tombstone_gc_multiplier=1 → TTL = 2s.
 /// Uses base_offset=26422.
 #[tokio::test]
-#[cfg(unix)]
 #[parallel(multi_node)]
 async fn tombstone_gc() {
     use annalib::kvs_client::KVSClient;

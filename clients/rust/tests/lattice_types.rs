@@ -1,6 +1,7 @@
 //! System test: drive KVSClient library API directly against a live server.
 //! Tests run against both memory-tier and disk-tier KVS nodes to exercise
 //! both Memory*Serializer and Disk*Serializer code paths.
+#![cfg(unix)]
 
 mod common;
 
@@ -191,7 +192,6 @@ async fn test_memory_extras(client: &mut KVSClient) {
 }
 
 #[tokio::test]
-#[cfg(unix)]
 async fn system_test_kvs_client() {
     let config_path = generate_config(MEMORY_BASE_OFFSET);
     let _guard = ServerGuard::start(&config_path, MEMORY_BASE_OFFSET);
@@ -206,7 +206,6 @@ async fn system_test_kvs_client() {
 /// Exercises all Disk*Serializer classes including merge paths
 /// (read-merge-write cycle when a key already exists on disk).
 #[tokio::test]
-#[cfg(unix)]
 async fn disk_tier_lattice_types() {
     let config_path = generate_disk_config(DISK_BASE_OFFSET);
     let _guard = ServerGuard::start_disk(&config_path, DISK_BASE_OFFSET);
@@ -220,7 +219,6 @@ const OR_SET_OFFSET: u16 = 206;
 
 /// Test OR-Set: add, remove, get, add-wins-over-concurrent-remove.
 #[tokio::test]
-#[cfg(unix)]
 async fn or_set_add_remove_get() {
     let config_path = generate_config(OR_SET_OFFSET);
     let _guard = ServerGuard::start(&config_path, OR_SET_OFFSET);
@@ -271,7 +269,6 @@ const BATCH_PUT_OFFSET: u16 = 207;
 
 /// Test put_multi: batch PUT multiple keys, verify all readable.
 #[tokio::test]
-#[cfg(unix)]
 async fn batch_put_and_get() {
     let config_path = generate_config(BATCH_PUT_OFFSET);
     let _guard = ServerGuard::start(&config_path, BATCH_PUT_OFFSET);
@@ -304,7 +301,6 @@ const COUNTER_DNE_OFFSET: u16 = 209;
 
 /// Test PN-Counter: increment, decrement, get_counter.
 #[tokio::test]
-#[cfg(unix)]
 async fn counter_basic() {
     let config_path = generate_config(COUNTER_BASIC_OFFSET);
     let _guard = ServerGuard::start(&config_path, COUNTER_BASIC_OFFSET);
@@ -368,7 +364,6 @@ async fn counter_basic() {
 
 /// Test that a counter that doesn't exist returns KEY_DNE.
 #[tokio::test]
-#[cfg(unix)]
 async fn counter_nonexistent_key() {
     let config_path = generate_config(COUNTER_DNE_OFFSET);
     let _guard = ServerGuard::start(&config_path, COUNTER_DNE_OFFSET);
@@ -463,7 +458,6 @@ timings:
 /// Test TTL: PUT with a short TTL, verify GET works before expiry,
 /// then verify GET returns KEY_DNE after expiry.
 #[tokio::test]
-#[cfg(unix)]
 async fn ttl_key_expires() {
     let config_path = generate_ttl_config(TTL_EXPIRE_OFFSET);
     let _guard = ServerGuard::start(&config_path, TTL_EXPIRE_OFFSET);
@@ -502,7 +496,6 @@ async fn ttl_key_expires() {
 
 /// Test that a key without TTL does not expire.
 #[tokio::test]
-#[cfg(unix)]
 async fn no_ttl_key_persists() {
     let config_path = generate_ttl_config(TTL_PERSIST_OFFSET);
     let _guard = ServerGuard::start(&config_path, TTL_PERSIST_OFFSET);
@@ -528,7 +521,6 @@ async fn no_ttl_key_persists() {
 
 /// Stress test: PUT many keys with short TTLs, verify they all expire.
 #[tokio::test]
-#[cfg(unix)]
 async fn ttl_stress_many_keys() {
     let config_path = generate_ttl_config(TTL_STRESS_OFFSET);
     let _guard = ServerGuard::start(&config_path, TTL_STRESS_OFFSET);
@@ -575,7 +567,6 @@ async fn ttl_stress_many_keys() {
 
 /// SCAN: list keys matching a prefix across all KVS threads.
 #[tokio::test]
-#[cfg(unix)]
 async fn scan_keys() {
     let config_path = generate_config(221);
     let _guard = ServerGuard::start(&config_path, 221);
@@ -617,7 +608,6 @@ async fn scan_keys() {
 
 /// Client-side routing: verify get_kvs_members returns node IPs.
 #[tokio::test]
-#[cfg(unix)]
 async fn kvs_members_metadata() {
     let config_path = generate_config(1222);
     let _guard = ServerGuard::start(&config_path, 1222);
@@ -653,7 +643,6 @@ async fn kvs_members_metadata() {
 
 /// Client-side routing: PUT/GET using direct hash ring routing.
 #[tokio::test]
-#[cfg(unix)]
 #[cfg(feature = "direct-routing")]
 async fn direct_routing_put_get() {
     let config_path = generate_config(1223);

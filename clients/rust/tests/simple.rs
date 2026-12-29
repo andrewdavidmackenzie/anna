@@ -1,3 +1,6 @@
+//! CLI golden tests for the anna binary.
+#![cfg(unix)]
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -13,7 +16,6 @@ fn repo_root() -> PathBuf {
 }
 
 #[test]
-#[cfg(unix)]
 fn cli_golden_tests() {
     let shared_runner = repo_root()
         .join("tests")

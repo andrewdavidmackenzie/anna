@@ -3,6 +3,7 @@
 //!
 //! Tests run against both memory-tier and disk-tier KVS nodes to exercise
 //! both Memory*Serializer and Disk*Serializer merge paths.
+#![cfg(unix)]
 
 mod common;
 
@@ -276,7 +277,6 @@ async fn test_consistency(client: &mut KVSClient, prefix: &str) {
 }
 
 #[tokio::test]
-#[cfg(unix)]
 async fn consistency_all_lattice_types() {
     let config_path = generate_config(MEMORY_BASE_OFFSET);
     let _guard = ServerGuard::start(&config_path, MEMORY_BASE_OFFSET);
@@ -289,7 +289,6 @@ async fn consistency_all_lattice_types() {
 /// Same consistency tests running against a disk-tier KVS.
 /// Exercises the read-merge-write cycle in all Disk*Serializer classes.
 #[tokio::test]
-#[cfg(unix)]
 async fn consistency_disk_tier() {
     let config_path = generate_disk_config(DISK_BASE_OFFSET);
     let _guard = ServerGuard::start_disk(&config_path, DISK_BASE_OFFSET);

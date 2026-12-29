@@ -17,9 +17,18 @@ pub static SELF_DEPART_REQUESTED: AtomicBool = AtomicBool::new(false);
 #[cfg(unix)]
 pub fn install_shutdown_handler() {
     unsafe {
-        libc::signal(libc::SIGTERM, signal_handler as libc::sighandler_t);
-        libc::signal(libc::SIGINT, signal_handler as libc::sighandler_t);
-        libc::signal(libc::SIGUSR1, depart_handler as libc::sighandler_t);
+        libc::signal(
+            libc::SIGTERM,
+            signal_handler as *const () as libc::sighandler_t,
+        );
+        libc::signal(
+            libc::SIGINT,
+            signal_handler as *const () as libc::sighandler_t,
+        );
+        libc::signal(
+            libc::SIGUSR1,
+            depart_handler as *const () as libc::sighandler_t,
+        );
     }
 }
 
